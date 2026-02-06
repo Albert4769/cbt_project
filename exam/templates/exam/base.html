@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>School CBT</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- MathJax for math rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* ===== Base Styles ===== */
+        body {
+            margin: 0;
+            padding: 0 20px;
+            font-family: 'Arial', sans-serif;
+            background-color: #ffffff;
+            color: #000000;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body.dark {
+            background-color: #121212;
+            color: #ffffff;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #ccc;
+            margin: 20px 0;
+        }
+
+        body.dark hr {
+            border-top: 1px solid #444;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        body.dark .header {
+            border-color: #444;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #2c3e50;
+        }
+
+        body.dark .header h1 {
+            color: #ecf0f1;
+        }
+
+        /* ===== Navigation ===== */
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav a {
+            font-weight: bold;
+            padding: 6px 12px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        .nav a:hover {
+            background-color: #e1e4e8;
+        }
+
+        body.dark .nav a:hover {
+            background-color: #333;
+        }
+
+        .theme-toggle {
+            cursor: pointer;
+            font-size: 22px;
+            user-select: none;
+            padding: 6px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        .theme-toggle:hover {
+            background-color: #e1e4e8;
+        }
+
+        body.dark .theme-toggle:hover {
+            background-color: #333;
+        }
+
+        /* ===== Main Content ===== */
+        main {
+            max-width: 1000px;
+            margin: 20px auto;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .nav {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <h1>School CBT System</h1>
+
+        <nav class="nav">
+            {% if user.is_authenticated %}
+                {% if user.is_staff %}
+                    <a href="{% url 'exam:teacher_dashboard' %}">📊 Teacher Dashboard</a>
+                {% endif %}
+                <a href="{% url 'exam:logout' %}">Logout</a>
+            {% else %}
+                <a href="{% url 'exam:login' %}">Login</a>
+            {% endif %}
+
+            <span class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+                🌙
+            </span>
+        </nav>
+    </header>
+
+    <hr>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        // ===== Load saved theme =====
+        const themeToggle = document.querySelector(".theme-toggle");
+
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark");
+            themeToggle.textContent = "☀️";
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle("dark");
+            if (document.body.classList.contains("dark")) {
+                localStorage.setItem("theme", "dark");
+                themeToggle.textContent = "☀️";
+            } else {
+                localStorage.setItem("theme", "light");
+                themeToggle.textContent = "🌙";
+            }
+        }
+    </script>
+</body>
+</html>

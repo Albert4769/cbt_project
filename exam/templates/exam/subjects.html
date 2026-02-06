@@ -1,0 +1,67 @@
+{% extends 'exam/base.html' %}
+
+{% block content %}
+<div class="container">
+    <h2>Available Subjects</h2>
+
+    {% if subjects %}
+        <ul class="subject-list">
+            {% for subject in subjects %}
+                <li>
+                    <a href="{% url 'exam:start_exam' subject.id %}">
+                        {{ subject.name }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No subjects available at the moment.</p>
+    {% endif %}
+</div>
+
+<style>
+    .container {
+        max-width: 700px;
+        margin: 30px auto;
+        padding: 20px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    h2 {
+        text-align: center;
+        color: #2c3e50;
+        margin-bottom: 20px;
+    }
+
+    .subject-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .subject-list li {
+        margin: 12px 0;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        transition: background 0.3s;
+    }
+
+    .subject-list li a {
+        text-decoration: none;
+        color: #3498db;
+        font-weight: bold;
+    }
+
+    .subject-list li:hover {
+        background-color: #f0f4f8;
+    }
+
+    p {
+        text-align: center;
+        color: #7f8c8d;
+    }
+</style>
+{% endblock %}

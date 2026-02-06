@@ -1,0 +1,145 @@
+{% extends 'exam/base.html' %}
+
+{% block content %}
+<style>
+/* Center the form on the page */
+.login-container {
+    max-width: 400px;
+    margin: 50px auto;
+    padding: 30px;
+    border-radius: 10px;
+    background-color: #f5f5f5;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+body.dark .login-container {
+    background-color: #1e1e1e;
+    color: white;
+}
+
+.login-container h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.input-group input[type="text"],
+.input-group input[type="password"] {
+    width: 100%;
+    padding: 12px 40px 12px 12px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+
+body.dark .input-group input {
+    background-color: #2b2b2b;
+    border: 1px solid #555;
+    color: white;
+}
+
+.input-group .icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.login-container button {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: none;
+    background-color: #007bff;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.login-container button:hover {
+    background-color: #0056b3;
+}
+
+.error {
+    color: red;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.forgot-password {
+    text-decoration: none;
+    color: #007bff;
+}
+
+.forgot-password:hover {
+    text-decoration: underline;
+}
+</style>
+
+<div class="login-container">
+    <h2>School CBT Login</h2>
+
+    {% if form.errors %}
+        <div class="error">
+            Please enter a correct username and password.
+        </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- Username Field -->
+        <div class="input-group">
+            {{ form.username }}
+            <span class="icon">👤</span>
+        </div>
+
+        <!-- Password Field -->
+        <div class="input-group">
+            <input type="password" name="password" id="password-field" placeholder="Password" required>
+            <span class="icon" id="toggle-password">👁️</span>
+        </div>
+
+        <!-- Remember Me & Forgot Password -->
+        <div class="checkbox-group">
+            <label>
+                <input type="checkbox" name="remember_me"> Remember Me
+            </label>
+            <a href="{% url 'exam:password_reset' %}" class="forgot-password">Forgot Password?</a>
+        </div>
+
+        <button type="submit">Login</button>
+    </form>
+</div>
+
+<script>
+const passwordField = document.getElementById('password-field');
+const toggleIcon = document.getElementById('toggle-password');
+
+toggleIcon.addEventListener('click', function() {
+    if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        toggleIcon.textContent = '🙈';
+    } else {
+        passwordField.type = 'password';
+        toggleIcon.textContent = '👁️';
+    }
+});
+</script>
+
+{% endblock %}

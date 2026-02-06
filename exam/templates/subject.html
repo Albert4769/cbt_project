@@ -1,0 +1,14 @@
+{% extends 'exam/base.html' %}
+
+{% block content %}
+<h2>Select Subject</h2>
+<ul>
+  {% for subject in subjects %}
+    <li>
+      <a href="{% url 'exam' subject.id %}">
+        {{ subject.name }}
+      </a>
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

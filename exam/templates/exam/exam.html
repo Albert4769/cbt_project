@@ -1,0 +1,220 @@
+{% load exam_extras %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ subject.name }} CBT Exam</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- MathJax for rendering math -->
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+        }
+
+        header {
+            background: linear-gradient(90deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 15px 30px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,.08);
+        }
+
+        .question p {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        label {
+            display: block;
+            margin: 8px 0;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        button {
+            background: #2a5298;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #1e3c72;
+        }
+
+        .progress-container {
+            background-color: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background: #2a5298;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .timer {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 20px;
+            color: #1e3c72;
+            text-align: center;
+        }
+
+        .review-answer {
+            margin-top: 10px;
+            font-style: italic;
+            color: #27ae60;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .nav-buttons button {
+            min-width: 120px;
+        }
+
+        @media (max-width: 600px) {
+            button {
+                font-size: 14px;
+                padding: 10px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2>{{ subject.name }} CBT Examination</h2>
+</header>
+
+<div class="container">
+
+    <!-- Timer -->
+    <div class="timer" id="timer">Time Remaining: 00:00</div>
+
+    <!-- Progress bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    {% if page_obj %}
+    <form method="post">
+        {% csrf_token %}
+        {% with question=page_obj.object_list.0 %}
+            <input type="hidden" name="question_id" value="{{ question.id }}">
+
+            <p><strong>Question {{ current_page }} of {{ total_questions }}</strong></p>
+
+            <div class="question">
+                <p>{{ question.question_text|safe }}</p>
+
+                {% for option in "ABCD" %}
+                    {% with option_text=question|get_option:option %}
+                        {% if option_text %}
+                            <label>
+                                <input type="radio" name="answer" value="{{ option }}"
+                                    {% if answers|get_item:question.id == option %}checked{% endif %}>
+                                {{ option }}. {{ option_text }}
+                            </label>
+                        {% endif %}
+                    {% endwith %}
+                {% endfor %}
+
+                {% if answers|get_item:question.id %}
+                    <div class="review-answer">
+                        Your previous answer: {{ answers|get_item:question.id }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Navigation buttons -->
+            <div class="nav-buttons">
+                {% if prev_page %}
+                    <button type="submit" name="previous">⬅ Previous</button>
+                {% else %}
+                    <div></div>
+                {% endif %}
+
+                {% if next_page %}
+                    <button type="submit" name="next">Next ➡</button>
+                {% else %}
+                    <button type="submit" name="submit_exam">Submit Exam ✅</button>
+                {% endif %}
+            </div>
+        {% endwith %}
+    </form>
+    {% else %}
+        <p>No questions available for this exam.</p>
+    {% endif %}
+
+</div>
+
+<script>
+    // ===== Timer =====
+    const TIMER_KEY = 'exam_timer_{{ subject.id }}';
+    let timeRemaining = sessionStorage.getItem(TIMER_KEY)
+        ? parseInt(sessionStorage.getItem(TIMER_KEY))
+        : {{ time_limit }};
+    sessionStorage.setItem(TIMER_KEY, timeRemaining);
+
+    const timerElement = document.getElementById('timer');
+
+    function formatTime(sec) {
+        const minutes = Math.floor(sec / 60);
+        const seconds = sec % 60;
+        return `${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+    }
+
+    function startTimer() {
+        timerElement.textContent = "Time Remaining: " + formatTime(timeRemaining);
+        const interval = setInterval(() => {
+            timeRemaining--;
+            sessionStorage.setItem(TIMER_KEY, timeRemaining);
+            timerElement.textContent = "Time Remaining: " + formatTime(timeRemaining);
+            if (timeRemaining <= 0) {
+                clearInterval(interval);
+                alert("Time is up! Your exam will be submitted automatically.");
+                document.querySelector("form").submit();
+            }
+        }, 1000);
+    }
+
+    startTimer();
+
+    // ===== Progress bar =====
+    const currentPage = {{ current_page }};
+    const totalQuestions = {{ total_questions }};
+    const progressBar = document.getElementById('progress-bar');
+    progressBar.style.width = (currentPage / totalQuestions * 100) + "%";
+</script>
+
+</body>
+</html>

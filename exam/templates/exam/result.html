@@ -1,0 +1,194 @@
+{% load exam_extras %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ result.subject.name }} - Exam Review</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: #fff;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.1);
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+
+        .score {
+            text-align: center;
+            font-size: 48px;
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 20px;
+        }
+
+        /* Summary bar */
+        .summary-bar {
+            display: flex;
+            height: 30px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            background-color: #ddd;
+        }
+
+        .summary-bar .correct {
+            background-color: #27ae60;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            line-height: 30px;
+        }
+
+        .summary-bar .wrong {
+            background-color: #c0392b;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            line-height: 30px;
+        }
+
+        .review-item {
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .badge {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .badge.correct { background-color: #27ae60; }
+        .badge.incorrect { background-color: #c0392b; }
+
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .options {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .options li {
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            font-size: 15px;
+        }
+
+        .options li.correct {
+            background-color: #d4edda;
+            border-color: #27ae60;
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .options li.wrong {
+            background-color: #f8d7da;
+            border-color: #c0392b;
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        a.button {
+            display: block;
+            width: fit-content;
+            margin: 20px auto 0 auto;
+            text-decoration: none;
+            background: #3498db;
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: 8px;
+            text-align: center;
+            transition: background 0.3s;
+        }
+
+        a.button:hover {
+            background: #2980b9;
+        }
+
+        @media (max-width: 600px) {
+            .score { font-size: 36px; }
+            .question-text { font-size: 14px; }
+            .options li { font-size: 14px; padding: 8px 12px; }
+            .summary-bar { height: 25px; }
+            .summary-bar .correct, .summary-bar .wrong { line-height: 25px; font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎉 Exam Completed!</h1>
+    <div class="score">{{ result.score }} / {{ result.total }}</div>
+
+    <!-- Summary bar -->
+    <div class="summary-bar">
+        <div class="correct" style="width: {{ correct_percent }}%">
+            {{ correct_count }} Correct
+        </div>
+        <div class="wrong" style="width: {{ wrong_percent }}%">
+            {{ wrong_count }} Wrong
+        </div>
+    </div>
+
+    <!-- Detailed review -->
+    <h2>Review Your Answers</h2>
+    {% if review_list %}
+        {% for item in review_list %}
+            <div class="review-item">
+                <span class="badge {% if item.is_correct %}correct{% else %}incorrect{% endif %}">
+                    {% if item.is_correct %}Correct{% else %}Incorrect{% endif %}
+                </span>
+                <p class="question-text">Q{{ forloop.counter }}: {{ item.question.question_text|safe }}</p>
+                <ul class="options">
+                    {% for option in "ABCD" %}
+                        {% with option_text=item.question|get_option:option %}
+                            {% if option_text %}
+                                <li class="{% if item.question.correct_option == option %}correct{% endif %}{% if item.user_answer == option and not item.is_correct %} wrong{% endif %}">
+                                    {{ option }}: {{ option_text }}
+                                </li>
+                            {% endif %}
+                        {% endwith %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No answers to review.</p>
+    {% endif %}
+
+    <a class="button" href="{% url 'exam:subject_list' %}">Back to Subjects</a>
+</div>
+
+</body>
+</html>

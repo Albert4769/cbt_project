@@ -1,0 +1,44 @@
+{% extends 'exam/base.html' %}
+
+{% block content %}
+<h2>Teacher Result Dashboard</h2>
+
+<form method="get">
+    <label>Filter by Subject:</label>
+    <select name="subject" onchange="this.form.submit()">
+        <option value="">All Subjects</option>
+        {% for subject in subjects %}
+            <option value="{{ subject.id }}">
+                {{ subject.name }}
+            </option>
+        {% endfor %}
+    </select>
+</form>
+
+<br>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Student</th>
+        <th>Subject</th>
+        <th>Score</th>
+        <th>Total</th>
+        <th>Date Taken</th>
+    </tr>
+
+    {% for result in results %}
+    <tr>
+        <td>{{ result.student.username }}</td>
+        <td>{{ result.subject.name }}</td>
+        <td>{{ result.score }}</td>
+        <td>{{ result.total }}</td>
+        <td>{{ result.taken_on|date:"Y-m-d H:i" }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="5">No results available</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}
